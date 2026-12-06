@@ -1,85 +1,416 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>TINY REALM - Master Edition</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TINY REALM</title>
 <style>
-* { box-sizing: border-box; }
-body { margin: 0; background: #19291e; color: #fff; font-family: Arial, sans-serif; overflow-x: hidden; user-select: none; }
-
-header { text-align: center; background: #263e2d; padding: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
-header h2 { margin: 0; color: #f2d995; font-size: 20px; }
-
-.stats { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 4px; background: #304c35; padding: 6px; font-size: 12px; border-bottom: 2px solid #223526; }
-.stat { background: #1d3425; padding: 6px 10px; border-radius: 7px; font-weight: bold; border: 1px solid #2f523a; }
-
-#game-container { position: relative; width: 100%; max-width: 640px; margin: 0 auto; background: #102016; }
-
-#wrap { position: relative; width: 100%; height: 420px; overflow: hidden; background: #0f3556; border-top: 2px solid #2e5374; border-bottom: 2px solid #2e5374; }
-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; }
-
-#popup { display: none; position: absolute; left: 10px; right: 10px; bottom: 10px; background: #102016f4; border: 2px solid #e8d69c; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.6; z-index: 10; pointer-events: none; }
-
-#dpad { display: none; position: absolute; bottom: 20px; right: 20px; width: 120px; height: 120px; z-index: 5; opacity: 0.8; }
-.dpad-btn { position: absolute; width: 38px; height: 38px; background: #ffffff44; border: 1px solid #ffffff88; border-radius: 8px; color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-.dpad-btn:active { background: #ffffffaa; }
-
-.panel { margin: 10px; padding: 12px; background: #293f30; border-radius: 10px; border: 1px solid #3c5a44; }
-h3 { margin: 2px 0 10px; color: #e8d69c; font-size: 16px; border-bottom: 1px solid #3c5a44; padding-bottom: 4px; }
-
-.control-group { background: #1d3425; padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #2f523a; }
-.control-label { display: block; font-size: 12px; color: #a9c29d; margin-bottom: 8px; font-weight: bold; text-transform: uppercase; }
-
-.buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-button { background: #557747; color: #fff; border: 1px solid #91a978; border-radius: 7px; padding: 10px 5px; font-weight: bold; font-size: 12px; cursor: pointer; transition: background 0.2s; }
-button.on { background: #a18b4c; border-color: #f2d995; }
-button:active { background: #87733a; }
-
-.info { font-size: 13px; line-height: 1.6; color: #e0eadc; }
-#messages { max-height: 120px; overflow-y: auto; background: #1a281e; padding: 8px; border-radius: 6px; font-family: monospace; font-size: 11px; border: 1px solid #2f523a; }
-
-body.fullscreen #game-container { max-width: none; width: 100vw; height: 100vh; display: flex; flex-direction: column; }
-body.fullscreen #wrap { flex-grow: 1; height: auto; }
+*{box-sizing:border-box}
+body{margin:0;background:#19291e;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
+header{text-align:center;background:#263e2d;padding:8px}
+header h2{margin:0;color:#f2d995;font-size:18px}
+.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:4px;background:#304c35;padding:6px;font-size:12px}
+.stat{background:#1d3425;padding:6px 8px;border-radius:7px}
+#wrap{position:relative}
+canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;background:#1b3a5c}
+#popup{display:none;position:absolute;left:8px;right:8px;bottom:8px;background:#102016ee;border:2px solid #e8d69c;border-radius:10px;padding:10px;font-size:13px;line-height:1.6}
+.panel{margin:8px;padding:10px;background:#293f30;border-radius:10px}
+h3{margin:2px 0 8px;color:#e8d69c;font-size:15px}
+.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button{background:#557747;color:#fff;border:1px solid #91a978;border-radius:7px;padding:11px 3px;font-weight:bold;font-size:12px}
+button.on{background:#a18b4c}
+button:active{background:#a18b4c}
+.info{font-size:13px;line-height:1.7;color:#e0eadc}
+#messages{max-height:110px;overflow:auto}
 </style>
 </head>
 <body>
-
-<div id="game-container">
-<header><h2>TINY REALM: MASTER EDITION</h2></header>
-
+<header><h2>TINY REALM</h2></header>
 <div class="stats">
-<div class="stat">Pop: <span id="pop">0</span></div>
+<div class="stat">People: <span id="pop">0</span></div>
 <div class="stat">Flint: <span id="coins">100</span></div>
-<div class="stat">Wood: <span id="wood">50</span></div>
-<div class="stat">Stone: <span id="stone">25</span></div>
-<div class="stat">Food: <span id="food">80</span></div>
-<div class="stat">Ships: <span id="shipCount">0</span></div>
+<div class="stat">Wood: <span id="wood">30</span></div>
+<div class="stat">Stone: <span id="stone">10</span></div>
+<div class="stat">Food: <span id="food">50</span></div>
 </div>
-
 <div id="wrap">
 <canvas id="world" width="640" height="420"></canvas>
 <div id="popup"></div>
-<div id="dpad">
-    <div class="dpad-btn" style="top:0;left:41px" onpointerdown="keys['ArrowUp']=true" onpointerup="keys['ArrowUp']=false" onpointerleave="keys['ArrowUp']=false">▲</div>
-    <div class="dpad-btn" style="bottom:0;left:41px" onpointerdown="keys['ArrowDown']=true" onpointerup="keys['ArrowDown']=false" onpointerleave="keys['ArrowDown']=false">▼</div>
-    <div class="dpad-btn" style="top:41px;left:0" onpointerdown="keys['ArrowLeft']=true" onpointerup="keys['ArrowLeft']=false" onpointerleave="keys['ArrowLeft']=false">◀</div>
-    <div class="dpad-btn" style="top:41px;right:0" onpointerdown="keys['ArrowRight']=true" onpointerup="keys['ArrowRight']=false" onpointerleave="keys['ArrowRight']=false">▶</div>
-    <div class="dpad-btn" style="top:41px;left:41px;background:#b0303088" onpointerdown="playerAction()">⚔️</div>
 </div>
-</div>
-
 <div class="panel">
-<h3>Actions & Construction</h3>
-
-<div class="control-group">
-    <span class="control-label">Navigation</span>
-    <div class="buttons">
-        <button id="t_none" class="on" onclick="setTool('none')">Pan / Move</button>
-        <button id="t_inspect" onclick="setTool('inspect')">Inspect</button>
-        <button onclick="toggleFullscreen()">Fullscreen</button>
-    </div>
+<h3>Tools</h3>
+<div class="buttons">
+<button id="t_none" onclick="setTool('none')">Move</button>
+<button id="t_inspect" onclick="setTool('inspect')">Inspect</button>
+<button id="t_hut" onclick="setTool('hut')">Hut</button>
+<button id="t_farm" onclick="setTool('farm')">Farm</button>
+<button id="t_tree" onclick="setTool('tree')">Tree</button>
+<button id="t_remove" onclick="setTool('remove')">Remove</button>
 </div>
-
-<div class="control-group">
-    <span class="control-label"
+<p class="info">Tool: <b id="selected">Move</b></p>
+</div>
+<div class="panel">
+<h3>World</h3>
+<div class="info">Era: <span id="era">Stone Age</span> | Season: <span id="season">Spring</span> | Day: <span id="day">1</span> | Time: <span id="time">Day</span></div>
+<div class="buttons" style="margin-top:8px">
+<button onclick="toggleView()">Drone View</button>
+<button onclick="toggleSpeed()">Speed</button>
+<button onclick="addVillager()">New Villager</button>
+<button onclick="saveGame()">Save</button>
+<button onclick="loadGame()">Load</button>
+<button onclick="newWorld()">New World</button>
+</div>
+</div>
+<div class="panel"><h3>Messages</h3><div id="messages" class="info"></div></div>
+<script>
+const canvas=document.getElementById('world');
+const ctx=canvas.getContext('2d');
+const W=640,H=420,T=10;
+const COLS=64,ROWS=42;
+let coins=100,wood=30,stone=10,food=50;
+let day=1,hour=6,speed=1,tool='none',tick=0,droneView=false;
+let map=[],trees=[],buildings=[],people=[],emojis=[];
+let seed=Math.floor(Math.random()*100000);
+let camX=0,camY=0,zoom=1;
+const seasons=['Spring','Summer','Autumn','Winter'];
+let season=0;
+const JOBS=['Farmer','Woodcutter','Hunter','Builder','Gatherer'];
+const NAMES=['Ugo','Mara','Tobo','Lika','Bram','Nia','Oru','Seki','Dax','Pia','Rok','Yuna','Ash','Tora','Kiba','Luma'];
+function rnd(a,b){return Math.random()*(b-a)+a}
+function ri(a,b){return Math.floor(rnd(a,b+1))}
+function log(m){const b=document.getElementById('messages');b.innerHTML=m+'<br>'+b.innerHTML}
+function setTool(t){
+tool=t;
+const names={none:'Move',inspect:'Inspect',hut:'Hut',farm:'Farm',tree:'Tree',remove:'Remove'};
+document.getElementById('selected').innerText=names[t]||t;
+['none','inspect','hut','farm','tree','remove'].forEach(function(k){
+const el=document.getElementById('t_'+k);
+if(el){el.className=(k===t)?'on':''}
+});
+}
+function noise(x,y){
+const s=Math.sin(x*12.9898+y*78.233+seed)*43758.5453;
+return s-Math.floor(s);
+}
+function smooth(x,y){
+const x0=Math.floor(x),y0=Math.floor(y);
+const fx=x-x0,fy=y-y0;
+const a=noise(x0,y0),b=noise(x0+1,y0),c=noise(x0,y0+1),d=noise(x0+1,y0+1);
+const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+function height(x,y){
+return smooth(x/9,y/9)*0.6+smooth(x/4,y/4)*0.3+smooth(x/2,y/2)*0.1;
+}
+function generateWorld(){
+map=[];trees=[];buildings=[];people=[];emojis=[];
+for(let y=0;y<ROWS;y++){
+map[y]=[];
+for(let x=0;x<COLS;x++){
+let h=height(x,y);
+const dx=(x-COLS/2)/(COLS/2),dy=(y-ROWS/2)/(ROWS/2);
+h-=(dx*dx+dy*dy)*0.35;
+let t=0;
+if(h<0.28)t=0;
+else if(h<0.33)t=1;
+else if(h<0.6)t=2;
+else if(h<0.72)t=3;
+else t=4;
+map[y][x]=t;
+}
+}
+for(let i=0;i<90;i++){
+const x=ri(0,COLS-1),y=ri(0,ROWS-1);
+if((map[y][x]===2||map[y][x]===3)&&!trees.some(function(t){return t.x===x&&t.y===y})){trees.push({x:x,y:y,hp:3})}
+}
+let n=0,tries=0;
+while(n<4&&tries<500){
+tries++;
+const x=ri(10,COLS-10),y=ri(8,ROWS-8);
+if(map[y][x]===2){addVillagerAt(x,y);n++}
+}
+updateStats();
+}
+function isLand(x,y){
+if(x<0||y<0||x>=COLS||y>=ROWS)return false;
+return map[y][x]>=1&&map[y][x]<=3;
+}
+function treeAt(x,y){return trees.find(function(t){return t.x===x&&t.y===y})}
+function buildingAt(x,y){return buildings.find(function(b){return b.x===x&&b.y===y})}
+function blocked(x,y){
+const b=buildingAt(x,y);
+return !isLand(x,y)||!!treeAt(x,y)||(b&&b.type==='hut');
+}
+function addVillagerAt(x,y){
+people.push({x:x,y:y,px:x,py:y,name:NAMES[ri(0,NAMES.length-1)],job:JOBS[ri(0,JOBS.length-1)],hp:100,hunger:0,timer:0});
+}
+function addVillager(){
+if(food<10){log('Not enough food for a new villager.');return}
+const hut=buildings.find(function(b){return b.type==='hut'});
+if(!hut){log('Build a hut first.');return}
+food-=10;
+addVillagerAt(hut.x,Math.min(ROWS-1,hut.y+1));
+log('A new villager joined your realm!');
+updateStats();
+}
+function updateStats(){
+document.getElementById('pop').innerText=people.length;
+document.getElementById('coins').innerText=Math.floor(coins);
+document.getElementById('wood').innerText=Math.floor(wood);
+document.getElementById('stone').innerText=Math.floor(stone);
+document.getElementById('food').innerText=Math.floor(food);
+document.getElementById('era').innerText=people.length>=15?'Bronze Age':'Stone Age';
+}
+const COLORS=['#0f3556','#d9c78a','#4d8a3f','#2f6a34','#7b7b80'];
+function drawTile(x,y){
+let c=COLORS[map[y][x]];
+if(season===3&&(map[y][x]===2||map[y][x]===3))c=map[y][x]===2?'#dfe9ee':'#b9cdd6';
+if(season===2&&map[y][x]===2)c='#8a8a3a';
+ctx.fillStyle=c;
+ctx.fillRect(x*T,y*T,T,T);
+if(map[y][x]===0&&(x+y+Math.floor(tick/20))%4===0){ctx.fillStyle='#1b4a72';ctx.fillRect(x*T+2,y*T+4,5,1)}
+if(map[y][x]===4){ctx.fillStyle='#a5a5ab';ctx.fillRect(x*T+3,y*T+2,3,3)}
+}
+function drawTree(t){
+const x=t.x*T,y=t.y*T;
+ctx.fillStyle='#5a3b1e';ctx.fillRect(x+4,y+6,2,4);
+ctx.fillStyle=season===3?'#cfe0e6':(season===2?'#c2742a':'#1f5c2a');
+ctx.fillRect(x+1,y+1,8,6);
+ctx.fillStyle=season===3?'#ffffff':(season===2?'#d98a3a':'#2e7d3a');
+ctx.fillRect(x+2,y,6,4);
+}
+function drawBuilding(b){
+const x=b.x*T,y=b.y*T;
+if(b.type==='hut'){
+ctx.fillStyle='#8a5a2b';ctx.fillRect(x+1,y+4,8,6);
+ctx.fillStyle='#c0392b';ctx.fillRect(x,y+1,10,4);
+ctx.fillStyle='#2b1a0c';ctx.fillRect(x+4,y+7,2,3);
+}else if(b.type==='farm'){
+ctx.fillStyle='#6b4a22';ctx.fillRect(x,y,T,T);
+ctx.fillStyle=b.grown?'#e6c84a':'#6fbf4a';
+for(let i=0;i<3;i++)ctx.fillRect(x+1+i*3,y+2,2,b.grown?6:3);
+}
+}
+function drawPerson(p){
+const x=p.px*T,y=p.py*T;
+ctx.fillStyle='#f1c27d';ctx.fillRect(x+3,y+1,4,3);
+const col={Farmer:'#e6c84a',Woodcutter:'#8a5a2b',Hunter:'#b03030',Builder:'#3b6fd1',Gatherer:'#9b59b6'}[p.job]||'#fff';
+ctx.fillStyle=col;ctx.fillRect(x+3,y+4,4,4);
+ctx.fillStyle='#222';ctx.fillRect(x+3,y+8,1,2);ctx.fillRect(x+6,y+8,1,2);
+}
+function render(){
+ctx.setTransform(1,0,0,1,0,0);
+ctx.clearRect(0,0,W,H);
+ctx.save();
+ctx.scale(zoom,zoom);
+ctx.translate(-camX,-camY);
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)drawTile(x,y);
+buildings.forEach(drawBuilding);
+trees.forEach(drawTree);
+people.forEach(drawPerson);
+ctx.font='10px Arial';
+emojis.forEach(function(e){ctx.fillText(e.t,e.x*T,e.y*T-2)});
+ctx.restore();
+if(hour>=19||hour<5){ctx.fillStyle='rgba(8,12,40,0.5)';ctx.fillRect(0,0,W,H)}
+else if(hour>=17){ctx.fillStyle='rgba(200,100,30,0.2)';ctx.fillRect(0,0,W,H)}
+}
+function findNearest(p,list){
+let best=null,bd=1e9;
+list.forEach(function(o){const d=Math.abs(o.x-p.x)+Math.abs(o.y-p.y);if(d<bd){bd=d;best=o}});
+return best;
+}
+function stepToward(p,tx,ty){
+const dx=Math.sign(tx-p.x),dy=Math.sign(ty-p.y);
+const opts=[];
+if(dx)opts.push([p.x+dx,p.y]);
+if(dy)opts.push([p.x,p.y+dy]);
+opts.push([p.x+ri(-1,1),p.y+ri(-1,1)]);
+for(let i=0;i<opts.length;i++){
+const nx=opts[i][0],ny=opts[i][1];
+if(!blocked(nx,ny)||(nx===tx&&ny===ty)){p.x=nx;p.y=ny;return}
+}
+}
+function personAI(p){
+p.px+=(p.x-p.px)*0.4;p.py+=(p.y-p.py)*0.4;
+p.timer--;
+if(p.timer>0)return;
+p.timer=ri(8,16);
+p.hunger+=1;
+if(p.hunger>25&&food>0){food-=2;p.hunger=0;emojis.push({x:p.x,y:p.y,t:'🍖',life:20})}
+if(p.hunger>60){p.hp-=5}
+if(p.hp<=0){log(p.name+' has died of hunger.');p.dead=true;return}
+if(hour>=20||hour<5){
+const h=buildings.find(function(b){return b.type==='hut'});
+if(h){stepToward(p,h.x,h.y);return}
+}
+if(p.job==='Woodcutter'||p.job==='Builder'){
+const t=findNearest(p,trees);
+if(t){
+if(Math.abs(t.x-p.x)+Math.abs(t.y-p.y)<=1){
+t.hp--;wood+=1;emojis.push({x:p.x,y:p.y,t:'🪵',life:15});
+if(t.hp<=0){trees.splice(trees.indexOf(t),1);log(p.name+' cut down a tree.')}
+updateStats();
+}else stepToward(p,t.x,t.y);
+return;
+}
+}
+if(p.job==='Farmer'){
+const f=findNearest(p,buildings.filter(function(b){return b.type==='farm'}));
+if(f){
+if(p.x===f.x&&p.y===f.y){
+if(f.grown){f.grown=false;f.age=0;food+=8;emojis.push({x:p.x,y:p.y,t:'🌾',life:15});updateStats()}
+}else stepToward(p,f.x,f.y);
+return;
+}
+}
+if(p.job==='Hunter'||p.job==='Gatherer'){
+if(Math.random()<0.3){food+=p.job==='Hunter'?2:1;emojis.push({x:p.x,y:p.y,t:p.job==='Hunter'?'🦌':'🍓',life:15});updateStats()}
+if(Math.random()<0.1&&p.job==='Gatherer'){stone+=1;updateStats()}
+}
+const nx=p.x+ri(-1,1),ny=p.y+ri(-1,1);
+if(!blocked(nx,ny)){p.x=nx;p.y=ny}
+}
+function toggleView(){
+droneView=!droneView;
+zoom=droneView?1.6:1;
+camX=0;camY=0;
+log(droneView?'Drone view on. Drag to look around.':'Drone view off.');
+}
+function toggleSpeed(){
+speed=speed===1?2:(speed===2?4:1);
+log('Speed x'+speed);
+}
+function clampCam(){
+const maxX=Math.max(0,COLS*T-W/zoom),maxY=Math.max(0,ROWS*T-H/zoom);
+camX=Math.max(0,Math.min(maxX,camX));
+camY=Math.max(0,Math.min(maxY,camY));
+}
+function showPopup(html){
+const p=document.getElementById('popup');
+p.innerHTML=html;p.style.display='block';
+clearTimeout(showPopup.t);
+showPopup.t=setTimeout(function(){p.style.display='none'},4000);
+}
+function canvasPos(e){
+const r=canvas.getBoundingClientRect();
+const cx=(e.clientX-r.left)*(W/r.width);
+const cy=(e.clientY-r.top)*(H/r.height);
+return {x:Math.floor((cx/zoom+camX)/T),y:Math.floor((cy/zoom+camY)/T)};
+}
+let drag=null,moved=false;
+canvas.addEventListener('pointerdown',function(e){
+drag={x:e.clientX,y:e.clientY,cx:camX,cy:camY};moved=false;
+canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',function(e){
+if(!drag)return;
+const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+if(Math.abs(dx)+Math.abs(dy)>6)moved=true;
+if(moved&&(tool==='none'||droneView)){
+const r=canvas.getBoundingClientRect();
+camX=drag.cx-dx*(W/r.width)/zoom;
+camY=drag.cy-dy*(H/r.height)/zoom;
+clampCam();
+}
+});
+canvas.addEventListener('pointerup',function(e){
+if(!drag)return;
+drag=null;
+if(moved&&(tool==='none'||droneView))return;
+const c=canvasPos(e);
+useTool(c.x,c.y);
+});
+function useTool(x,y){
+if(x<0||y<0||x>=COLS||y>=ROWS)return;
+if(tool==='inspect'){
+const p=people.find(function(q){return q.x===x&&q.y===y});
+if(p){showPopup('<b>'+p.name+'</b><br>Job: '+p.job+'<br>Health: '+Math.floor(p.hp)+'<br>Hunger: '+p.hunger);return}
+const b=buildingAt(x,y);
+if(b){showPopup('<b>'+b.type.toUpperCase()+'</b>'+(b.type==='farm'?'<br>'+(b.grown?'Ready to harvest':'Growing...'):''));return}
+if(treeAt(x,y)){showPopup('<b>Tree</b><br>Wood left: '+treeAt(x,y).hp);return}
+const names=['Deep Water','Sand','Grass','Forest','Mountain'];
+showPopup('<b>'+names[map[y][x]]+'</b><br>Tile '+x+', '+y);
+return;
+}
+if(tool==='hut'){
+if(blocked(x,y)||buildingAt(x,y)){log('Cannot build here.');return}
+if(wood<15||stone<5){log('Need 15 wood and 5 stone for a hut.');return}
+wood-=15;stone-=5;
+buildings.push({type:'hut',x:x,y:y});
+log('A hut was built.');updateStats();return;
+}
+if(tool==='farm'){
+if(!isLand(x,y)||map[y][x]!==2||treeAt(x,y)||buildingAt(x,y)){log('Farms need free grass.');return}
+if(wood<5){log('Need 5 wood for a farm.');return}
+wood-=5;
+buildings.push({type:'farm',x:x,y:y,age:0,grown:false});
+log('A farm was planted.');updateStats();return;
+}
+if(tool==='tree'){
+if(!isLand(x,y)||map[y][x]===1||treeAt(x,y)||buildingAt(x,y)){log('Cannot plant here.');return}
+trees.push({x:x,y:y,hp:3});
+log('A tree was planted.');return;
+}
+if(tool==='remove'){
+const t=treeAt(x,y);
+if(t){trees.splice(trees.indexOf(t),1);log('Tree removed.');return}
+const b=buildingAt(x,y);
+if(b){buildings.splice(buildings.indexOf(b),1);log('Building removed.');return}
+}
+}
+function saveGame(){
+const data={seed:seed,map:map,trees:trees,buildings:buildings,people:people,coins:coins,wood:wood,stone:stone,food:food,day:day,hour:hour,season:season};
+try{localStorage.setItem('tinyrealm_save',JSON.stringify(data));log('Game saved.')}catch(e){log('Save failed.')}
+}
+function loadGame(){
+let raw=null;
+try{raw=localStorage.getItem('tinyrealm_save')}catch(e){}
+if(!raw){log('No saved game found.');return}
+const d=JSON.parse(raw);
+seed=d.seed;map=d.map;trees=d.trees;buildings=d.buildings;people=d.people;
+coins=d.coins;wood=d.wood;stone=d.stone;food=d.food;day=d.day;hour=d.hour;season=d.season;
+emojis=[];
+updateStats();updateWorldText();
+log('Game loaded.');
+}
+function newWorld(){
+seed=Math.floor(Math.random()*100000);
+coins=100;wood=30;stone=10;food=50;day=1;hour=6;season=0;camX=0;camY=0;
+generateWorld();updateWorldText();
+log('A new world was born.');
+}
+function updateWorldText(){
+document.getElementById('day').innerText=day;
+document.getElementById('season').innerText=seasons[season];
+document.getElementById('time').innerText=(hour>=20||hour<5)?'Night':(hour>=17?'Evening':'Day');
+}
+function update(){
+tick++;
+if(tick%60===0){
+hour++;
+if(hour>=24){hour=0;day++;if(day%7===0){season=(season+1)%4;log('Season changed to '+seasons[season]+'.')}}
+updateWorldText();
+if(hour===6&&food>20&&people.length<40&&buildings.some(function(b){return b.type==='hut'})&&Math.random()<0.5){addVillager()}
+}
+buildings.forEach(function(b){
+if(b.type==='farm'&&!b.grown){b.age++;if(b.age>(season===3?600:300)){b.grown=true}}
+});
+people.forEach(personAI);
+people=people.filter(function(p){return !p.dead});
+emojis.forEach(function(e){e.life--});
+emojis=emojis.filter(function(e){return e.life>0});
+updateStats();
+}
+function loop(){
+for(let i=0;i<speed;i++)update();
+render();
+requestAnimationFrame(loop);
+}
+generateWorld();
+updateWorldText();
+log('Welcome to Tiny Realm! Pick a tool and tap the map.');
+loop();
+</script>
+</body>
+</html>
